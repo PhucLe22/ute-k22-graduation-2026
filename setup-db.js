@@ -14,8 +14,12 @@ await sql`ALTER TABLE loi_chuc ADD COLUMN IF NOT EXISTS cong_khai BOOLEAN NOT NU
 await sql`
   CREATE TABLE IF NOT EXISTS reaction_loi_chuc (
     loi_chuc_id INT         NOT NULL REFERENCES loi_chuc(id) ON DELETE CASCADE,
-    loai        VARCHAR(10) NOT NULL CHECK (loai IN ('tim', 'vo_tay', 'chuc_mung', 'thuong')),
+    loai        VARCHAR(10) NOT NULL CHECK (loai IN ('tim', 'haha', 'vo_tay', 'chuc_mung', 'thuong')),
     so_luong    INT         NOT NULL DEFAULT 0 CHECK (so_luong >= 0),
     PRIMARY KEY (loi_chuc_id, loai)
   )`;
+// Bảng đã tạo trước đó: cập nhật danh sách reaction cho phép (thêm 'haha')
+await sql`ALTER TABLE reaction_loi_chuc DROP CONSTRAINT IF EXISTS reaction_loi_chuc_loai_check`;
+await sql`ALTER TABLE reaction_loi_chuc ADD CONSTRAINT reaction_loi_chuc_loai_check
+  CHECK (loai IN ('tim', 'haha', 'vo_tay', 'chuc_mung', 'thuong'))`;
 console.log("Bảng loi_chuc và reaction_loi_chuc đã sẵn sàng.");

@@ -684,6 +684,7 @@
         empty: "Chưa có lời chúc nào, hãy là người đầu tiên!",
         loadFail: "Không tải được lời chúc.",
         react_tim: "Thả tim",
+        react_haha: "Haha",
         react_vo_tay: "Vỗ tay",
         react_chuc_mung: "Chúc mừng",
         react_thuong: "Thương quá",
@@ -724,6 +725,7 @@
         empty: "No wishes yet. Be the first!",
         loadFail: "Could not load wishes.",
         react_tim: "Love",
+        react_haha: "Haha",
         react_vo_tay: "Applause",
         react_chuc_mung: "Congrats",
         react_thuong: "Aww",
@@ -781,7 +783,7 @@
     }
 
     // ===== Reaction =====
-    const REACTS = [["tim", "❤️"], ["vo_tay", "👏"], ["chuc_mung", "🎉"], ["thuong", "🥰"]];
+    const REACTS = [["tim", "❤️"], ["haha", "😂"], ["vo_tay", "👏"], ["chuc_mung", "🎉"], ["thuong", "🥰"]];
     const MINE_KEY = "reacted"; // nhớ trên máy này mình đã thả reaction nào
     let mine = {};
     try { mine = JSON.parse(localStorage.getItem(MINE_KEY)) || {}; } catch { }

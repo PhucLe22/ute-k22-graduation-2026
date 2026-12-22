@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 
 const sql = neon(process.env.DATABASE_URL);
-const REACTIONS = ["tim", "vo_tay", "chuc_mung", "thuong"];
+const REACTIONS = ["tim", "haha", "vo_tay", "chuc_mung", "thuong"];
 
 async function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
