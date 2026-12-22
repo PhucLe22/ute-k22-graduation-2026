@@ -34,10 +34,14 @@ await sql`
 await sql`
   CREATE TABLE IF NOT EXISTS reaction_nhom (
     loi_chuc_id INT         NOT NULL REFERENCES loi_chuc_nhom(id) ON DELETE CASCADE,
-    loai        VARCHAR(10) NOT NULL CHECK (loai IN ('tim', 'vo_tay', 'chuc_mung', 'thuong')),
+    loai        VARCHAR(10) NOT NULL CHECK (loai IN ('tim', 'haha', 'vo_tay', 'chuc_mung', 'thuong')),
     so_luong    INT         NOT NULL DEFAULT 0 CHECK (so_luong >= 0),
     PRIMARY KEY (loi_chuc_id, loai)
   )`;
+// Bảng đã tạo trước đó: cập nhật danh sách reaction cho phép (thêm 'haha')
+await sql`ALTER TABLE reaction_nhom DROP CONSTRAINT IF EXISTS reaction_nhom_loai_check`;
+await sql`ALTER TABLE reaction_nhom ADD CONSTRAINT reaction_nhom_loai_check
+  CHECK (loai IN ('tim', 'haha', 'vo_tay', 'chuc_mung', 'thuong'))`;
 
 // 2. Tài khoản riêng. Giữ mật khẩu cũ nếu .env đã có (để DATABASE_URL trên Vercel không bị hỏng).
 let env = "";
