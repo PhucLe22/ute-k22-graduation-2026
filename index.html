@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2559">
+  <title>Thư mời Lễ Tốt nghiệp – Tiến · Phúc · Thọ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Be+Vietnam+Pro:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0b2559;
+      --blue: #1d4f9c;
+      --red: #c8102e;
+      --paper: #fffdf8;
+      --paper-back: #f6f1e7;
+      /* Kích thước một trang sổ */
+      --pw: min(92vw, 430px);
+      --ph: max(500px, min(calc(100dvh - 170px), 700px));
+      --flip: 1s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: calc(64px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+      background: #0b2559;
+      font-family: "Be Vietnam Pro", sans-serif;
+      color: var(--navy);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 0%, #1d4f9c 0%, #0b2559 55%, #071a40 100%);
+    }
+
+    /* ===== Cuốn sổ ===== */
+    .book {
+      position: relative;
+      width: var(--pw);
+      height: var(--ph);
+      perspective: 2400px;
+      transition: transform var(--flip) cubic-bezier(.645, .045, .355, 1);
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Máy tính: mở sổ thành trang đôi, dời sang phải để cả cuốn nằm giữa */
+    @media (min-width: 960px) {
+      .book.open {
+        transform: translateX(50%);
+      }
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform var(--flip) cubic-bezier(.645, .045, .355, 1), visibility 0s;
+      cursor: pointer;
+    }
+
+    .page.flipped {
+      transform: rotateY(-180deg);
+    }
+
+    /* Điện thoại: không đủ chỗ cho trang đôi, trang đã lật thì ẩn đi sau khi lật xong */
+    @media (max-width: 959px) {
+      .page.flipped {
+        visibility: hidden;
+        transition: transform var(--flip) cubic-bezier(.645, .045, .355, 1), visibility 0s var(--flip);
+      }
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--paper);
+      border-radius: 3px 10px 10px 3px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Bóng gáy sổ + khung viền mảnh */
+    .face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(11, 37, 89, 0.16), rgba(11, 37, 89, 0) 7%);
+    }
+
+    .face::after {
+      content: "";
+      position: absolute;
+      inset: 12px 12px 12px 18px;
+      pointer-events: none;
+      border: 1px solid rgba(200, 16, 46, 0.3);
+      border-radius: 2px;
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+      background: var(--paper-back);
+      border-radius: 10px 3px 3px 10px;
+    }
+
+    .face.back::before {
+      background: linear-gradient(270deg, rgba(11, 37, 89, 0.16), rgba(11, 37, 89, 0) 7%);
+    }
+
+    .face.back::after {
+      inset: 12px 18px 12px 12px;
+    }
+
+    /* Mặt sau: hoa văn logo mờ */
+    .face.back .watermark {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 14px;
+      color: rgba(11, 37, 89, 0.35);
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .face.back .watermark img {
+      width: 46%;
+      opacity: 0.08;
+      filter: grayscale(1);
+    }
+
+    /* Chỉ phần nội dung cuộn; khung viền và bóng gáy (trên .face) đứng yên */
+    .inner {
+      height: 100%;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 44px clamp(26px, 8vw, 46px) 48px clamp(30px, 9vw, 50px);
+    }
+
+    .inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Căn giữa theo chiều dọc nhưng vẫn cuộn được từ đầu khi nội dung dài hơn trang */
+    .inner::before,
+    .inner::after {
+      content: "";
+      flex: 1 0 0;
+    }
+
+    /* Số trang gắn vào góc trang (theo .face), không trôi khi cuộn nội dung */
+    .folio {
+      position: absolute;
+      bottom: 20px;
+      right: 28px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: rgba(11, 37, 89, 0.45);
+    }
+
+    /* ===== Bìa ===== */
+    .cover .face.front {
+      background:
+        radial-gradient(circle at 30% 0%, rgba(255, 255, 255, 0.12), transparent 55%),
+        linear-gradient(160deg, #163a7a 0%, #0b2559 55%, #081c46 100%);
+      color: #fff;
+    }
+
+    .cover .face.front::before {
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 6%);
+    }
+
+    .cover .face.front::after {
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5px rgba(200, 16, 46, 0.6);
+    }
+
+    .seal {
+      width: clamp(104px, 30vw, 124px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15), 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .seal img {
+      width: 74%;
+      height: auto;
+    }
+
+    .eyebrow {
+      margin-top: 22px;
+      font-size: 12px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #ff9aa8;
+    }
+
+    h1 {
+      font-family: "Great Vibes", cursive;
+      font-weight: 400;
+      font-size: clamp(46px, 13vw, 60px);
+      line-height: 1.1;
+      margin: 6px 0 14px;
+    }
+
+    /* Tiếng Anh: "Graduation Ceremony" dài hơn nên nhỏ lại */
+    html[lang="en"] h1 {
+      font-size: clamp(36px, 10vw, 48px);
+    }
+
+    .cover .lead {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.55;
+      opacity: 0.9;
+      text-wrap: balance;
+    }
+
+    .cover .guest {
+      margin: 6px 0;
+      font-size: 15px;
+      font-weight: 600;
+      text-wrap: balance;
+    }
+
+    .trio {
+      margin: 16px 0 14px;
+      display: grid;
+      justify-items: start;
+      text-align: left;
+      gap: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .trio span::before {
+      content: "✦";
+      margin-right: 8px;
+      color: #ff9aa8;
+      font-size: 10px;
+      vertical-align: 2px;
+    }
+
+    .major {
+      font-size: 12.5px;
+      font-weight: 300;
+      line-height: 1.6;
+      opacity: 0.8;
+      text-wrap: balance;
+    }
+
+    .hint {
+      margin-top: 22px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.75);
+      animation: nudge 1.6s ease-in-out infinite;
+    }
+
+    @keyframes nudge {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      50% {
+        transform: translateX(6px);
+      }
+    }
+
+    /* ===== Trang từng người: tên + chuyên ngành ở trên, câu nói ở giữa, chữ ký + nút ở dưới ===== */
+    .inner.person {
+      padding: 52px clamp(24px, 6vw, 46px) 100px clamp(28px, 7.5vw, 50px);
+    }
+
+    .inner.person::before,
+    .inner.person::after {
+      display: none;
+    }
+
+    .p-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .p-head::after {
+      content: "";
+      width: 72px;
+      height: 2px;
+      margin-top: 18px;
+      background: linear-gradient(90deg, var(--navy) 0 50%, var(--red) 50% 100%);
+    }
+
+    .name {
+      color: var(--red);
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(34px, 9.2vw, 44px);
+      font-weight: 400;
+      line-height: 1.15;
+      height: 1.15em;
+      white-space: nowrap;
+    }
+
+    /* Tên dài: nhỏ hơn để nằm gọn một dòng, không chạm khung */
+    .name.long {
+      font-size: clamp(28px, 8.2vw, 38px);
+      height: auto;
+      line-height: calc(1.15 * clamp(34px, 9.2vw, 44px));
+    }
+
+    .major-tag {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .major-tag .label {
+      margin-bottom: 2px;
+    }
+
+    /* Câu nói nằm giữa phần trống còn lại; nội dung dài thì tự dồn lên và cuộn được */
+    /* Câu nói bắt đầu ở cùng một độ cao trên mọi trang (dòng đầu thẳng hàng) */
+    .quote {
+      margin: 0 auto;
+      padding: calc(var(--ph) * 0.15) 0 24px;
+      max-width: 36ch;
+    }
+
+    /* Câu thơ của Thọ: giữ mỗi câu trên một dòng nếu đủ chỗ */
+    .quote .line {
+      display: inline-block;
+    }
+
+    .p-foot {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .message {
+      font-size: 15.5px;
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.8;
+      text-wrap: pretty;
+    }
+
+    .message::before {
+      content: "“";
+      display: block;
+      font-family: "Great Vibes", cursive;
+      font-style: normal;
+      font-size: 60px;
+      line-height: 0.6;
+      height: 24px;
+      color: rgba(200, 16, 46, 0.35);
+    }
+
+    /* Dòng trích dẫn tác giả dưới câu nói */
+    .message .cite {
+      display: block;
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-style: normal;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+      color: #5d6a85;
+    }
+
+    .message .cite i {
+      font-style: italic;
+    }
+
+    .sign {
+      margin-top: 6px;
+      font-family: "Great Vibes", cursive;
+      font-size: 30px;
+      color: var(--navy);
+    }
+
+    /* ===== Trang cuối ===== */
+    .small-logo {
+      width: 86px;
+      height: auto;
+      margin-bottom: 18px;
+    }
+
+    .label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .details {
+      display: grid;
+      gap: 18px;
+      font-size: 15px;
+      line-height: 1.55;
+      text-wrap: balance;
+    }
+
+    .divider {
+      width: 96px;
+      height: 2px;
+      margin: 26px auto;
+      background: linear-gradient(90deg, var(--navy) 0 50%, var(--red) 50% 100%);
+    }
+
+    .closing {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(34px, 9.5vw, 42px);
+      line-height: 1.2;
+      color: var(--red);
+      text-wrap: balance;
+    }
+
+    .from {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* ===== Trang gửi lời chúc ===== */
+    .inner.gb::before,
+    .inner.gb::after {
+      display: none;
+    }
+
+    .inner.gb {
+      text-align: left;
+      align-items: stretch;
+      padding-top: 38px;
+    }
+
+    .gb-title {
+      font-family: "Great Vibes", cursive;
+      font-weight: 400;
+      font-size: 40px;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .gb-lead {
+      margin: 4px 0 16px;
+      font-size: 14px;
+      font-weight: 300;
+      text-align: center;
+    }
+
+    .wish-form {
+      display: grid;
+      gap: 12px;
+      cursor: auto;
+    }
+
+    .wish-form fieldset {
+      border: none;
+      min-width: 0;
+    }
+
+    .wish-form input[type="text"],
+    .wish-form input:not([type]),
+    .wish-form textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      /* >= 16px: iPhone không tự phóng to khi gõ */
+      color: var(--navy);
+      background: #fff;
+      border: 1px solid #d6deeb;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .wish-form textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .wish-form input:focus,
+    .wish-form textarea:focus {
+      outline: 2px solid var(--blue);
+      border-color: var(--blue);
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: #f1ede4;
+      border-radius: 8px;
+    }
+
+    .chips.two {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .chips label {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .chips input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .chips .opt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #6b6455;
+      text-align: center;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .chips input:checked+.opt {
+      background: #fff;
+      color: var(--red);
+      box-shadow: 0 1px 4px rgba(11, 37, 89, 0.18);
+    }
+
+    .chips input:focus-visible+.opt {
+      outline: 2px solid var(--blue);
+    }
+
+    /* Icon nét mảnh: xám khi chưa chọn, đỏ khi chọn (giống thiệp phuc_ute) */
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: color 0.2s;
+    }
+
+    .chips .opt .icon {
+      color: #8a8272;
+    }
+
+    .chips input:checked+.opt .icon {
+      color: var(--red);
+    }
+
+    .hint-line {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #5d6a85;
+      line-height: 1.5;
+    }
+
+    .send {
+      min-height: 46px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--red);
+      letter-spacing: 1px;
+      transition: background 0.2s;
+    }
+
+    .send:hover:not(:disabled) {
+      background: var(--navy);
+    }
+
+    .send:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .status {
+      min-height: 18px;
+      font-size: 13.5px;
+      text-align: center;
+    }
+
+    .status.error {
+      color: #b00020;
+    }
+
+    .wishes {
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(11, 37, 89, 0.2);
+      cursor: auto;
+    }
+
+    .wish {
+      border-left: 3px solid var(--red);
+      padding: 4px 0 4px 12px;
+      margin-bottom: 14px;
+    }
+
+    .wish .who {
+      font-weight: 600;
+      font-size: 14.5px;
+    }
+
+    .wish .to {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #f1ede4;
+      color: var(--red);
+      font-size: 11.5px;
+      font-weight: 600;
+      vertical-align: 1px;
+    }
+
+    .wish .when {
+      display: block;
+      font-size: 11.5px;
+      color: #6a7690;
+      font-weight: 300;
+    }
+
+    .wish .text {
+      font-size: 14.5px;
+      margin-top: 4px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+
+    /* Reaction dưới mỗi lời chúc công khai */
+    .reacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .react {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #e3dccd;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      color: #6b6455;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    }
+
+    .react:hover {
+      border-color: rgba(200, 16, 46, 0.45);
+    }
+
+    .react[aria-pressed="true"] {
+      background: #fdecef;
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .react .n {
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .react .n:empty {
+      display: none;
+    }
+
+    .react.pop {
+      animation: react-pop 0.3s ease-out;
+    }
+
+    @keyframes react-pop {
+      50% {
+        transform: scale(1.18);
+      }
+    }
+
+    .empty {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    /* Nút gửi lời chúc trên từng trang */
+    .wish-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      min-height: 40px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      color: var(--red);
+      background: transparent;
+      border: 1.5px solid rgba(200, 16, 46, 0.55);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .wish-btn:hover,
+    .wish-btn:focus-visible {
+      background: var(--red);
+      color: #fff;
+      outline: none;
+    }
+
+    /* Hộp thoại gửi lời chúc */
+    .wish-dialog {
+      margin: auto;
+      width: min(92vw, 420px);
+      max-height: 92dvh;
+      border: none;
+      border-radius: 10px;
+      padding: 30px 24px 22px;
+      background: var(--paper);
+      color: var(--navy);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: auto;
+    }
+
+    .wish-dialog::backdrop {
+      background: rgba(7, 26, 64, 0.65);
+      backdrop-filter: blur(3px);
+    }
+
+    .wish-dialog[open] {
+      animation: pop 0.25s ease-out;
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+    }
+
+    .dlg-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 26px;
+      line-height: 1;
+      color: #5d6a85;
+      background: transparent;
+    }
+
+    .dlg-close:hover {
+      background: #f1ede4;
+    }
+
+    .wish-dialog .gb-lead {
+      margin-bottom: 4px;
+    }
+
+    /* ===== Thanh điều khiển ===== */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #fff;
+      transition: transform var(--flip) cubic-bezier(.645, .045, .355, 1);
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .nav {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 20px;
+      color: var(--navy);
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .nav:hover:not(:disabled) {
+      transform: scale(1.06);
+    }
+
+    .nav:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .nav:focus-visible,
+    .lang button:focus-visible,
+    .music:focus-visible {
+      outline: 2px solid #ff9aa8;
+      outline-offset: 3px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dots button {
+      width: 9px;
+      height: 9px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .dots button[aria-current="true"] {
+      background: var(--red);
+      transform: scale(1.35);
+    }
+
+    /* Nhạc nền */
+    .music {
+      position: fixed;
+      right: calc(16px + env(safe-area-inset-right));
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      font-size: 20px;
+      color: #fff;
+      background: var(--red);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      z-index: 10;
+    }
+
+    .music.playing {
+      animation: spin 4s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Nút chọn ngôn ngữ */
+    .lang {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
+      display: flex;
+      padding: 3px;
+      gap: 2px;
+      background: rgba(11, 37, 89, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+
+    .lang button {
+      min-height: 36px;
+      min-width: 48px;
+      padding: 6px 14px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      border-radius: 999px;
+      color: #fff;
+      background: transparent;
+    }
+
+    .lang button[aria-pressed="true"] {
+      background: #fff;
+      color: var(--navy);
+    }
+
+    .lang button:hover:not([aria-pressed="true"]) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Điện thoại: chừa chỗ cho nút nhạc ở góc dưới */
+    @media (max-width: 480px) {
+      .controls {
+        margin-right: 56px;
+      }
+    }
+
+    /* Giảm chuyển động: đổi trang ngay, không xoay 3D */
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --flip: 0s;
+      }
+
+      .hint {
+        animation: none;
+      }
+    }
+
+    /* In: trải các trang ra giấy */
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+        display: block;
+      }
+
+      .book {
+        width: auto;
+        height: auto;
+        transform: none !important;
+        perspective: none;
+      }
+
+      .page {
+        position: static;
+        transform: none !important;
+        visibility: visible !important;
+        break-after: page;
+      }
+
+      .face {
+        position: relative;
+        box-shadow: none;
+        min-height: 90vh;
+      }
+
+      .inner {
+        height: auto;
+        min-height: 90vh;
+        overflow: visible;
+      }
+
+      .guestbook,
+      .face.back,
+      .controls,
+      .lang,
+      .music {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="book" id="book" aria-roledescription="sổ" aria-label="Thư mời Lễ Tốt nghiệp">
+
+    <!-- Trang 1: Bìa -->
+    <section class="page cover">
+      <div class="face front">
+        <div class="inner">
+          <div class="seal"><img src="ute-logo.png" alt="Logo Trường Đại học Công Nghệ Kỹ thuật TP.HCM"
+              data-i18n-alt="logoAlt"></div>
+          <p class="eyebrow" data-i18n="eyebrow">Thư mời</p>
+          <h1 data-i18n="title">Lễ Tốt Nghiệp</h1>
+          <p class="lead" data-i18n="invite1">Trân trọng kính mời</p>
+          <p class="guest" data-i18n="guest">Anh chị đồng nghiệp</p>
+          <p class="lead" data-i18n="invite2">đến dự Lễ Tốt nghiệp của chúng em</p>
+          <p class="trio"><span>Trương Thành Tiến</span><span>Lê Nguyễn Thiên Phúc</span><span>Trịnh Hữu Thọ</span></p>
+          <p class="major" data-i18n="major">Ngành Công nghệ Thông tin · Khóa 22<br>Trường Đại học Công Nghệ Kỹ thuật
+            TP.HCM</p>
+          <p class="hint" data-i18n="hint">Chạm để mở sổ →</p>
+        </div>
+      </div>
+      <div class="face back" aria-hidden="true">
+        <div class="watermark"><img src="ute-logo.png" alt="">UTE · K22</div>
+      </div>
+    </section>
+
+    <!-- Trang 2: Tiến -->
+    <section class="page">
+      <div class="face front">
+        <div class="inner person">
+          <header class="p-head">
+            <h2 class="name">Trương Thành Tiến</h2>
+            <p class="major-tag"><span class="label" data-i18n="majorLabel">Chuyên ngành</span><span data-i18n="majorSE">Công nghệ phần mềm</span></p>
+          </header>
+          <blockquote class="quote">
+            <p class="message" data-i18n="msgTien">Điều quan trọng không phải xuất phát điểm, mà là nơi ta quyết định đến.
+          </p>
+            <p class="sign">Tiến</p>
+          </blockquote>
+          <footer class="p-foot">
+            <button type="button" class="wish-btn no-flip" data-to="tien"><svg class="icon" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+            </svg><span class="wish-label">Gửi lời chúc cho Tiến</span></button>
+          </footer>
+          <span class="folio">2</span>
+        </div>
+      </div>
+      <div class="face back" aria-hidden="true">
+        <div class="watermark"><img src="ute-logo.png" alt="">UTE · K22</div>
+      </div>
+    </section>
+
+    <!-- Trang 3: Phúc -->
+    <section class="page">
+      <div class="face front">
+        <div class="inner person">
+          <header class="p-head">
+            <h2 class="name long">Lê Nguyễn Thiên Phúc</h2>
+            <p class="major-tag"><span class="label" data-i18n="majorLabel">Chuyên ngành</span><span data-i18n="majorSE">Công nghệ phần mềm</span></p>
+          </header>
+          <blockquote class="quote">
+            <p class="message" data-i18n="msgPhuc">Thành công hôm nay có dấu chân của thầy cô, giọt mồ hôi của cha mẹ và
+            sự đồng hành của bạn bè.</p>
+            <p class="sign">Phúc</p>
+          </blockquote>
+          <footer class="p-foot">
+            <button type="button" class="wish-btn no-flip" data-to="phuc"><svg class="icon" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+            </svg><span class="wish-label">Gửi lời chúc cho Phúc</span></button>
+          </footer>
+          <span class="folio">3</span>
+        </div>
+      </div>
+      <div class="face back" aria-hidden="true">
+        <div class="watermark"><img src="ute-logo.png" alt="">UTE · K22</div>
+      </div>
+    </section>
+
+    <!-- Trang 4: Thọ -->
+    <section class="page">
+      <div class="face front">
+        <div class="inner person">
+          <header class="p-head">
+            <h2 class="name">Trịnh Hữu Thọ</h2>
+            <p class="major-tag"><span class="label" data-i18n="majorLabel">Chuyên ngành</span><span data-i18n="majorAI">Trí tuệ nhân tạo</span></p>
+          </header>
+          <blockquote class="quote">
+            <p class="message" data-i18n="msgTho"><span class="line">Trên đường băng sân bay mỗi đời người,</span> <span class="line">Có những kẻ đang chạy đà và cất cánh.</span><span class="cite">― Tony Buổi Sáng, <i>Trên đường băng</i></span></p>
+            <p class="sign">Thọ</p>
+          </blockquote>
+          <footer class="p-foot">
+            <button type="button" class="wish-btn no-flip" data-to="tho"><svg class="icon" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+            </svg><span class="wish-label">Gửi lời chúc cho Thọ</span></button>
+          </footer>
+          <span class="folio">4</span>
+        </div>
+      </div>
+      <div class="face back" aria-hidden="true">
+        <div class="watermark"><img src="ute-logo.png" alt="">UTE · K22</div>
+      </div>
+    </section>
+
+    <!-- Trang 5: Thời gian, địa điểm -->
+    <section class="page">
+      <div class="face front">
+        <div class="inner">
+          <img class="small-logo" src="ute-logo.png" alt="">
+          <div class="details">
+            <div><span class="label" data-i18n="timeLabel">Thời gian</span><span data-i18n="time">11 giờ sáng, Thứ Bảy,
+                ngày 09/01/2027</span></div>
+            <div><span class="label" data-i18n="placeLabel">Địa điểm</span><span data-i18n="place">Trường Đại học Công
+                Nghệ Kỹ thuật TP.HCM<br>01 Võ Văn Ngân, phường Thủ Đức, TP. Hồ Chí Minh</span></div>
+          </div>
+          <div class="divider"></div>
+          <p class="closing" data-i18n="closing">Hẹn gặp mọi người nhé!</p>
+          <p class="from">Tiến · Phúc · Thọ</p>
+          <button type="button" class="wish-btn no-flip" data-to="ca_ba"><svg class="icon" viewBox="0 0 24 24"
+              aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+            </svg><span class="wish-label" data-i18n="wishAll">Gửi lời chúc cho cả ba</span></button>
+          <span class="folio">5</span>
+        </div>
+      </div>
+      <div class="face back" aria-hidden="true">
+        <div class="watermark"><img src="ute-logo.png" alt="">UTE · K22</div>
+      </div>
+    </section>
+
+    <!-- Trang 6: Gửi lời chúc -->
+    <section class="page guestbook">
+      <div class="face front">
+        <div class="inner gb">
+          <h2 class="gb-title" data-i18n="gbTitle">Gửi lời chúc</h2>
+          <p class="gb-lead" data-i18n="gbLead">Để lại đôi lời cho chúng em nhé!</p>
+
+          <form id="wish-form" class="wish-form no-flip">
+            <div>
+              <label class="label" for="ten" data-i18n="nameLabel">Tên của bạn</label>
+              <input id="ten" name="ten" maxlength="100" required autocomplete="name">
+            </div>
+            <fieldset>
+              <legend class="label" data-i18n="toLabel">Gửi cho</legend>
+              <div class="chips">
+                <label><input type="radio" name="gui_cho" value="ca_ba" checked><span class="opt"><span
+                      data-i18n="toAll">Cả ba</span></span></label>
+                <label><input type="radio" name="gui_cho" value="tien"><span
+                    class="opt"><span>Tiến</span></span></label>
+                <label><input type="radio" name="gui_cho" value="phuc"><span
+                    class="opt"><span>Phúc</span></span></label>
+                <label><input type="radio" name="gui_cho" value="tho"><span class="opt"><span>Thọ</span></span></label>
+              </div>
+            </fieldset>
+            <div>
+              <label class="label" for="loi_chuc" data-i18n="msgLabel">Lời chúc</label>
+              <textarea id="loi_chuc" name="loi_chuc" maxlength="1000" required></textarea>
+            </div>
+            <fieldset>
+              <legend class="label" data-i18n="privacyLabel">Chế độ hiển thị</legend>
+              <div class="chips two">
+                <label><input type="radio" name="cong_khai" value="1" checked><span class="opt"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M3 12h18" />
+                      <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z" />
+                    </svg><span data-i18n="public">Công khai</span></span></label>
+                <label><input type="radio" name="cong_khai" value="0"><span class="opt"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="5" y="11" width="14" height="10" rx="2" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                      <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+                    </svg><span data-i18n="private">Riêng tư</span></span></label>
+              </div>
+              <p class="hint-line"></p>
+            </fieldset>
+            <button type="submit" class="send" data-i18n="send">Gửi lời chúc</button>
+            <p class="status" role="status"></p>
+          </form>
+
+          <div class="wishes no-flip" id="wishes" aria-live="polite"></div>
+          <span class="folio">6</span>
+        </div>
+      </div>
+      <div class="face back" aria-hidden="true"></div>
+    </section>
+  </div>
+
+  <!-- Hộp thoại gửi lời chúc riêng (mở từ nút trên trang của từng người) -->
+  <dialog class="wish-dialog" id="wish-dialog" aria-labelledby="dlg-title">
+    <form class="wish-form" id="dlg-form">
+      <button type="button" class="dlg-close" id="dlg-close" aria-label="Đóng" data-i18n-label="close">×</button>
+      <h2 class="gb-title" id="dlg-title"></h2>
+      <p class="gb-lead" id="dlg-lead"></p>
+      <input type="hidden" name="gui_cho" value="ca_ba">
+      <div>
+        <label class="label" for="dlg-ten" data-i18n="nameLabel">Tên của bạn</label>
+        <input id="dlg-ten" name="ten" maxlength="100" required autocomplete="name">
+      </div>
+      <div>
+        <label class="label" for="dlg-loi" data-i18n="msgLabel">Lời chúc</label>
+        <textarea id="dlg-loi" name="loi_chuc" maxlength="1000" required></textarea>
+      </div>
+      <fieldset>
+        <legend class="label" data-i18n="privacyLabel">Chế độ hiển thị</legend>
+        <div class="chips two">
+          <label><input type="radio" name="cong_khai" value="1" checked><span class="opt"><svg class="icon"
+                viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18" />
+                <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z" />
+              </svg><span data-i18n="public">Công khai</span></span></label>
+          <label><input type="radio" name="cong_khai" value="0"><span class="opt"><svg class="icon" viewBox="0 0 24 24"
+                aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+              </svg><span data-i18n="private">Riêng tư</span></span></label>
+        </div>
+        <p class="hint-line"></p>
+      </fieldset>
+      <button type="submit" class="send" data-i18n="send">Gửi lời chúc</button>
+      <p class="status" role="status"></p>
+    </form>
+  </dialog>
+
+  <nav class="controls" aria-label="Lật trang">
+    <button class="nav" id="prev" type="button" aria-label="Trang trước" data-i18n-label="prev">‹</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav" id="next" type="button" aria-label="Trang sau" data-i18n-label="next">›</button>
+  </nav>
+
+  <audio id="bgm" src="the_mountain-graduation.mp3" loop preload="auto"></audio>
+  <button class="music" id="music-btn" type="button" aria-label="Bật nhạc nền" title="Bật/tắt nhạc">♪</button>
+
+  <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
+    <button type="button" data-lang="vi" aria-pressed="true">VI</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <script>
+    // ===== Song ngữ VI / EN =====
+    const I18N = {
+      vi: {
+        pageTitle: "Thư mời Lễ Tốt nghiệp – Tiến · Phúc · Thọ",
+        logoAlt: "Logo Trường Đại học Công Nghệ Kỹ thuật TP.HCM",
+        eyebrow: "Thư mời",
+        title: "Lễ Tốt Nghiệp",
+        invite1: "Trân trọng kính mời",
+        guest: "Anh chị đồng nghiệp",
+        invite2: "đến dự Lễ Tốt nghiệp của chúng em",
+        major: "Ngành Công nghệ Thông tin · Khóa 22<br>Trường Đại học Công Nghệ Kỹ thuật TP.HCM",
+        hint: "Chạm để mở sổ →",
+        majorLabel: "Chuyên ngành",
+        majorSE: "Công nghệ phần mềm",
+        majorAI: "Trí tuệ nhân tạo",
+        msgTien: "Điều quan trọng không phải xuất phát điểm, mà là nơi ta quyết định đến.",
+        msgPhuc: "Thành công hôm nay có dấu chân của thầy cô, giọt mồ hôi của cha mẹ và sự đồng hành của bạn bè.",
+        msgTho: '<span class="line">Trên đường băng sân bay mỗi đời người,</span> <span class="line">Có những kẻ đang chạy đà và cất cánh.</span><span class="cite">― Tony Buổi Sáng, <i>Trên đường băng</i></span>',
+        timeLabel: "Thời gian",
+        time: "11 giờ sáng, Thứ Bảy, ngày 09/01/2027",
+        placeLabel: "Địa điểm",
+        place: "Trường Đại học Công Nghệ Kỹ thuật TP.HCM<br>01 Võ Văn Ngân, phường Thủ Đức, TP. Hồ Chí Minh",
+        closing: "Hẹn gặp mọi người nhé!",
+        prev: "Trang trước",
+        next: "Trang sau",
+        goTo: "Đến trang",
+        gbTitle: "Gửi lời chúc",
+        wishTo: "Gửi lời chúc cho {who}",
+        wishAll: "Gửi lời chúc cho cả ba",
+        dlgTitle: "Gửi {who}",
+        dlgLead: "Lời chúc sẽ được gửi riêng tới {who}.",
+        close: "Đóng",
+        gbLead: "Để lại đôi lời cho chúng em nhé!",
+        nameLabel: "Tên của bạn",
+        toLabel: "Gửi cho",
+        toAll: "Cả ba",
+        msgLabel: "Lời chúc",
+        privacyLabel: "Chế độ hiển thị",
+        public: "Công khai",
+        private: "Riêng tư",
+        hintPublic: "Lời chúc sẽ hiện trên thiệp cho mọi người cùng xem.",
+        hintPrivateAll: "Chỉ chúng em đọc được, không hiện trên thiệp.",
+        hintPrivateOne: "Chỉ {who} đọc được, không hiện trên thiệp.",
+        send: "Gửi lời chúc",
+        sending: "Đang gửi...",
+        thanks: "Cảm ơn bạn đã gửi lời chúc! 💐",
+        thanksPrivate: "Cảm ơn bạn! Lời chúc riêng tư đã được gửi đi 💌",
+        sendFail: "Gửi không thành công, vui lòng thử lại.",
+        empty: "Chưa có lời chúc nào, hãy là người đầu tiên!",
+        loadFail: "Không tải được lời chúc.",
+        toTag: "gửi {who}",
+        react_tim: "Thả tim",
+        react_vo_tay: "Vỗ tay",
+        react_chuc_mung: "Chúc mừng",
+        react_thuong: "Thương quá",
+        locale: "vi-VN",
+        musicOn: "Tắt nhạc nền",
+        musicOff: "Bật nhạc nền",
+        musicTitle: "Bật/tắt nhạc",
+      },
+      en: {
+        pageTitle: "Graduation Invitation – Tiến · Phúc · Thọ",
+        logoAlt: "Logo of Ho Chi Minh City University of Technology and Engineering",
+        eyebrow: "Invitation",
+        title: "Graduation Ceremony",
+        invite1: "It is our pleasure to invite",
+        guest: "our dear colleagues",
+        invite2: "to the Graduation Ceremony of the three of us",
+        major: "Information Technology · Cohort 22<br>Ho Chi Minh City University of Technology and Engineering",
+        hint: "Tap to open →",
+        majorLabel: "Major",
+        majorSE: "Software Engineering",
+        majorAI: "Artificial Intelligence",
+        msgTien: "What matters is not where you start, but where you decide to go.",
+        msgPhuc: "Today's success carries the footprints of my teachers, the sweat of my parents and the companionship of my friends.",
+        msgTho: '<span class="line">On the runway of every life,</span> <span class="line">some are gathering speed and taking off.</span><span class="cite">― Tony Buổi Sáng, <i>Trên đường băng</i> (On the Runway)</span>',
+        timeLabel: "Time",
+        time: "11:00 AM, Saturday, January 9, 2027",
+        placeLabel: "Venue",
+        place: "Ho Chi Minh City University of Technology and Engineering<br>01 Vo Van Ngan, Thu Duc Ward, Ho Chi Minh City",
+        closing: "See you there!",
+        prev: "Previous page",
+        next: "Next page",
+        goTo: "Go to page",
+        gbTitle: "Send your wishes",
+        wishTo: "Send wishes to {who}",
+        wishAll: "Send wishes to all three",
+        dlgTitle: "To {who}",
+        dlgLead: "Your message will go to {who}.",
+        close: "Close",
+        gbLead: "Leave a few words for the three of us!",
+        nameLabel: "Your name",
+        toLabel: "Send to",
+        toAll: "All three",
+        msgLabel: "Your message",
+        privacyLabel: "Visibility",
+        public: "Public",
+        private: "Private",
+        hintPublic: "Your message will appear on the invitation for everyone to see.",
+        hintPrivateAll: "Only the three of us can read it. It will not appear on the invitation.",
+        hintPrivateOne: "Only {who} can read it. It will not appear on the invitation.",
+        send: "Send wishes",
+        sending: "Sending...",
+        thanks: "Thank you for your wishes! 💐",
+        thanksPrivate: "Thank you! Your private message has been sent 💌",
+        sendFail: "Could not send your message, please try again.",
+        empty: "No wishes yet. Be the first!",
+        loadFail: "Could not load wishes.",
+        toTag: "to {who}",
+        react_tim: "Love",
+        react_vo_tay: "Applause",
+        react_chuc_mung: "Congrats",
+        react_thuong: "Aww",
+        locale: "en-US",
+        musicOn: "Turn music off",
+        musicOff: "Turn music on",
+        musicTitle: "Music on/off",
+      },
+    };
+
+    const params = new URLSearchParams(location.search);
+    let lang = params.get("lang") || localStorage.getItem("lang") ||
+      (navigator.language?.toLowerCase().startsWith("vi") ? "vi" : "en");
+    if (!I18N[lang]) lang = "vi";
+    const t = (key) => I18N[lang][key];
+
+    function applyLang(next) {
+      lang = next;
+      localStorage.setItem("lang", lang);
+      document.documentElement.lang = lang;
+      document.title = t("pageTitle");
+      // Chuỗi dịch là nội dung cố định (có <br>), không phải dữ liệu người dùng
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+      document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nLabel)));
+      document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+      dotBtns.forEach((d, i) => d.setAttribute("aria-label", `${t("goTo")} ${i + 1}`));
+      document.querySelectorAll(".wish-btn[data-to]:not([data-to='ca_ba'])").forEach(b => {
+        b.querySelector(".wish-label").textContent = t("wishTo").replace("{who}", SHORT[b.dataset.to]);
+      });
+      if (dlg.open) fillDialog(dlgForm.gui_cho.value);
+      wishForms.forEach(f => { f.querySelector(".status").textContent = ""; updatePrivacyHint(f); });
+      if (wishesLoaded) renderWishes();
+      syncMusicBtn();
+    }
+
+    document.querySelectorAll(".lang button").forEach(b =>
+      b.addEventListener("click", () => applyLang(b.dataset.lang))
+    );
+
+    // ===== Lật trang =====
+    const book = document.getElementById("book");
+    const pages = [...book.querySelectorAll(".page")];
+    const N = pages.length;
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const dotsEl = document.getElementById("dots");
+    const FLIP_MS = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1000;
+    let current = 0;
+    let turnTimer;
+
+    const dotBtns = pages.map((_, i) => {
+      const d = document.createElement("button");
+      d.type = "button";
+      d.addEventListener("click", (e) => { e.stopPropagation(); go(i); });
+      dotsEl.appendChild(d);
+      return d;
+    });
+
+    // Thứ tự xếp chồng: trang chưa lật thì trang đầu nằm trên; trang đã lật thì trang lật sau nằm trên
+    function stack() {
+      pages.forEach((p, i) => { p.style.zIndex = i < current ? i + 1 : N - i; });
+    }
+
+    function render(turning) {
+      pages.forEach((p, i) => {
+        p.classList.toggle("flipped", i < current);
+        const front = p.querySelector(".front");
+        front.setAttribute("aria-hidden", i !== current);
+        front.inert = i !== current; // không Tab vào ô nhập của trang đang khuất
+      });
+      stack();
+      // Trang đang lật luôn nằm trên cùng cho tới khi lật xong
+      if (turning) {
+        turning.style.zIndex = N + 1;
+        clearTimeout(turnTimer);
+        turnTimer = setTimeout(stack, FLIP_MS);
+      }
+      book.classList.toggle("open", current > 0);
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === N - 1;
+      dotBtns.forEach((d, i) => d.setAttribute("aria-current", i === current));
+    }
+
+    function go(n) {
+      if (n < 0 || n >= N || n === current) return;
+      const turning = n > current ? pages[current] : pages[n];
+      current = n;
+      render(turning);
+    }
+
+    prevBtn.addEventListener("click", (e) => { e.stopPropagation(); go(current - 1); });
+    nextBtn.addEventListener("click", (e) => { e.stopPropagation(); go(current + 1); });
+
+    // Bấm nửa phải -> trang sau, nửa trái -> trang trước
+    const inForm = (el) => el.closest?.(".no-flip, input, textarea, select, label");
+    book.addEventListener("click", (e) => {
+      if (inForm(e.target)) return;
+      const r = book.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      if (x < 0) return go(current - 1); // bấm vào trang bên trái (trang đôi trên máy tính)
+      x > r.width * 0.35 ? go(current + 1) : go(current - 1);
+    });
+
+    // Vuốt ngang
+    let sx = 0, sy = 0, swiped = false;
+    book.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = false; }, { passive: true });
+    book.addEventListener("touchend", (e) => {
+      if (e.target.closest?.("input, textarea")) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        swiped = true;
+        go(current + (dx < 0 ? 1 : -1));
+      }
+    });
+    // Không để cú click sinh ra sau khi vuốt lật thêm một trang nữa
+    book.addEventListener("click", (e) => { if (swiped) { e.stopImmediatePropagation(); swiped = false; } }, true);
+
+    document.addEventListener("keydown", (e) => {
+      if (inForm(e.target) || dlg.open) return; // đang gõ / chọn trong form
+      if (e.key === "ArrowRight" || e.key === "PageDown") go(current + 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") go(current - 1);
+    });
+
+    // ===== Lời chúc =====
+    const wishForms = [...document.querySelectorAll(".wish-form")];
+    const dlg = document.getElementById("wish-dialog");
+    const dlgForm = document.getElementById("dlg-form");
+    const wishesEl = document.getElementById("wishes");
+    const SHORT = { tien: "Tiến", phuc: "Phúc", tho: "Thọ" };
+    let wishes = [];
+    let wishesLoaded = false;
+
+    const isPublic = (f) => f.querySelector('input[name="cong_khai"]:checked').value === "1";
+    // Trang 6: chọn người nhận bằng nút; hộp thoại: người nhận cố định (input ẩn)
+    const recipient = (f) => (f.querySelector('input[name="gui_cho"]:checked') || f.querySelector('input[name="gui_cho"]')).value;
+
+    function updatePrivacyHint(f) {
+      const to = recipient(f);
+      f.querySelector(".hint-line").textContent = isPublic(f) ? t("hintPublic")
+        : to === "ca_ba" ? t("hintPrivateAll") : t("hintPrivateOne").replace("{who}", SHORT[to]);
+    }
+    wishForms.forEach(f => f.querySelectorAll('input[type="radio"]').forEach(r =>
+      r.addEventListener("change", () => updatePrivacyHint(f))));
+
+    // ===== Reaction =====
+    const REACTS = [["tim", "❤️"], ["vo_tay", "👏"], ["chuc_mung", "🎉"], ["thuong", "🥰"]];
+    const MINE_KEY = "reacted_nhom"; // nhớ trên máy này mình đã thả reaction nào
+    let mine = {};
+    try { mine = JSON.parse(localStorage.getItem(MINE_KEY)) || {}; } catch { }
+
+    function reactBar(w) {
+      const bar = document.createElement("div");
+      bar.className = "reacts no-flip";
+      w.reactions ||= {};
+      REACTS.forEach(([loai, emoji]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "react";
+        const key = `${w.id}:${loai}`;
+        const paint = () => {
+          const n = w.reactions[loai] || 0;
+          b.setAttribute("aria-pressed", !!mine[key]);
+          b.querySelector(".n").textContent = n || "";
+          b.setAttribute("aria-label", `${t("react_" + loai)}${n ? ` (${n})` : ""}`);
+          b.title = t("react_" + loai);
+        };
+        b.innerHTML = `<span aria-hidden="true">${emoji}</span><span class="n"></span>`;
+        paint();
+        b.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (b.disabled) return;
+          const delta = mine[key] ? -1 : 1;
+          // Cập nhật ngay trên giao diện, lỗi thì trả lại
+          const apply = (d) => {
+            w.reactions[loai] = Math.max((w.reactions[loai] || 0) + d, 0);
+            if (d > 0) mine[key] = 1; else delete mine[key];
+            localStorage.setItem(MINE_KEY, JSON.stringify(mine));
+            paint();
+          };
+          apply(delta);
+          if (delta > 0) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+          b.disabled = true;
+          try {
+            const res = await fetch("/api/wishes", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: w.id, loai, delta }),
+            });
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            w.reactions[loai] = data.so_luong; // đồng bộ số thật từ server
+            paint();
+          } catch {
+            apply(-delta);
+          } finally {
+            b.disabled = false;
+          }
+        });
+        bar.appendChild(b);
+      });
+      return bar;
+    }
+
+    function wishEl(w) {
+      const item = document.createElement("div");
+      item.className = "wish";
+      const who = document.createElement("div");
+      who.className = "who";
+      who.textContent = w.ten;
+      const to = document.createElement("span");
+      to.className = "to";
+      to.textContent = t("toTag").replace("{who}", w.gui_cho === "ca_ba" ? t("toAll").toLowerCase() : SHORT[w.gui_cho]);
+      const when = document.createElement("span");
+      when.className = "when";
+      when.textContent = new Date(w.created_at).toLocaleString(t("locale"), { dateStyle: "short", timeStyle: "short" });
+      who.append(to, when);
+      const text = document.createElement("div");
+      text.className = "text";
+      text.textContent = w.loi_chuc;
+      item.append(who, text);
+      if (w.id) item.appendChild(reactBar(w));
+      return item;
+    }
+
+    function showMessage(msg) {
+      wishesEl.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = msg;
+      wishesEl.appendChild(p);
+    }
+
+    function renderWishes() {
+      if (!wishes.length) return showMessage(t("empty"));
+      wishesEl.innerHTML = "";
+      wishes.forEach(w => wishesEl.appendChild(wishEl(w)));
+    }
+
+    async function loadWishes() {
+      try {
+        const res = await fetch("/api/wishes");
+        if (!res.ok) throw new Error();
+        wishes = await res.json();
+        wishesLoaded = true;
+        renderWishes();
+      } catch {
+        showMessage(t("loadFail"));
+      }
+    }
+
+    wishForms.forEach(form => form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector(".send");
+      const statusEl = form.querySelector(".status");
+      const to = recipient(form);
+      btn.disabled = true;
+      statusEl.className = "status";
+      statusEl.textContent = t("sending");
+      try {
+        const res = await fetch("/api/wishes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ten: form.ten.value, loi_chuc: form.loi_chuc.value, gui_cho: to, cong_khai: isPublic(form) }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(lang === "vi" && data.error ? data.error : t("sendFail"));
+        if (data.cong_khai) {
+          wishes.unshift(data);
+          renderWishes();
+        }
+        form.reset();
+        if (form === dlgForm) form.gui_cho.value = to; // reset() trả input ẩn về mặc định
+        updatePrivacyHint(form);
+        statusEl.textContent = t(data.cong_khai ? "thanks" : "thanksPrivate");
+        if (form === dlgForm) setTimeout(() => dlg.open && dlg.close(), 1800);
+      } catch (err) {
+        statusEl.className = "status error";
+        statusEl.textContent = err.message || t("sendFail");
+      } finally {
+        btn.disabled = false;
+      }
+    }));
+
+    // Nút "Gửi lời chúc cho …" trên từng trang
+    function fillDialog(to) {
+      const who = SHORT[to];
+      dlgForm.gui_cho.value = to;
+      document.getElementById("dlg-title").textContent = t("dlgTitle").replace("{who}", who);
+      document.getElementById("dlg-lead").textContent = t("dlgLead").replace("{who}", who);
+      updatePrivacyHint(dlgForm);
+    }
+    document.querySelectorAll(".wish-btn").forEach(b => b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const to = b.dataset.to;
+      if (to === "ca_ba") return go(N - 1); // trang 5 -> lật sang trang gửi lời chúc chung
+      fillDialog(to);
+      dlgForm.querySelector(".status").textContent = "";
+      dlg.showModal();
+    }));
+    document.getElementById("dlg-close").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // bấm ra ngoài để đóng
+
+    // ===== Nhạc nền: thử tự phát; nếu trình duyệt chặn thì phát ở lần chạm/bấm đầu tiên =====
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("music-btn");
+    bgm.volume = 0.5;
+    let userPaused = false;
+
+    function syncMusicBtn() {
+      const on = !bgm.paused;
+      musicBtn.classList.toggle("playing", on);
+      musicBtn.textContent = on ? "♪" : "🔇";
+      musicBtn.setAttribute("aria-label", on ? t("musicOn") : t("musicOff"));
+      musicBtn.title = t("musicTitle");
+    }
+    bgm.addEventListener("play", syncMusicBtn);
+    bgm.addEventListener("pause", syncMusicBtn);
+
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bgm.paused) { userPaused = false; bgm.play(); }
+      else { userPaused = true; bgm.pause(); }
+    });
+
+    function startOnFirstInteraction(e) {
+      if (e.target.closest?.("#music-btn")) return;
+      if (!userPaused && bgm.paused) bgm.play().catch(() => { });
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(ev =>
+      document.addEventListener(ev, startOnFirstInteraction, { once: true, capture: true })
+    );
+
+    // Mở thẳng một trang bằng #2, #3… (vd: gửi link riêng trang của từng người)
+    const startPage = parseInt(location.hash.slice(1), 10);
+    if (startPage >= 1 && startPage <= N) current = startPage - 1;
+
+    applyLang(lang);
+    render();
+    loadWishes();
+    bgm.play().catch(() => syncMusicBtn());
+  </script>
+</body>
+
+</html>

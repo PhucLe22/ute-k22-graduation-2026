@@ -1,0 +1,12 @@
+{
+  "name": "thu-moi-tot-nghiep-group",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file=.env dev-server.js",
+    "setup-db": "node setup-db.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}
