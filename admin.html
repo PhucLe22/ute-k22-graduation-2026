@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Thống kê lời chúc</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Be+Vietnam+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b2559;
+    --blue: #1d4f9c;
+    --red: #c8102e;
+    --paper: #ffffff;
+    --mist: #f4f6fb;
+    --line: #dfe5ef;
+    --muted: #5d6a85;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    padding: 32px 20px;
+    background: radial-gradient(circle at 50% 0%, #1d4f9c 0%, #0b2559 55%, #071a40 100%) fixed;
+    font-family: "Be Vietnam Pro", sans-serif;
+    color: var(--navy);
+  }
+  .card {
+    position: relative;
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 40px 36px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--navy) 0 50%, var(--red) 50% 100%);
+  }
+  h1 {
+    font-family: "Great Vibes", cursive;
+    font-weight: 400;
+    font-size: 46px;
+    text-align: center;
+  }
+  h2 {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin: 32px 0 12px;
+  }
+  .sub { text-align: center; color: var(--muted); font-size: 14px; }
+
+  /* Đăng nhập */
+  #login { max-width: 360px; margin: 24px auto 0; display: grid; gap: 12px; }
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 15px;
+    color: var(--navy);
+    background: var(--mist);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
+  input:focus { outline: 2px solid var(--blue); border-color: var(--blue); background: #fff; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    color: var(--paper);
+    background: var(--red);
+    border: none;
+    border-radius: 4px;
+    padding: 11px 24px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: var(--navy); }
+  button:disabled { opacity: 0.6; cursor: default; }
+  button.ghost { background: none; color: var(--muted); padding: 6px 10px; font-weight: 400; }
+  button.ghost:hover { background: var(--mist); color: var(--navy); }
+  .error { color: #b00020; font-size: 14px; min-height: 20px; text-align: center; }
+
+  /* Tổng quan */
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .updated { font-size: 12px; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile { background: var(--mist); border-radius: 6px; padding: 16px; }
+  .tile .k { font-size: 12px; color: var(--muted); }
+  .tile .v { font-size: 30px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  /* Biểu đồ theo ngày */
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 180px;
+    padding-top: 22px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .bar-wrap {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+    cursor: default;
+    max-width: 48px;
+  }
+  .bar {
+    width: 100%;
+    background: var(--blue);
+    border-radius: 4px 4px 0 0;
+    min-height: 2px;
+  }
+  .bar-wrap:hover .bar, .bar-wrap:focus .bar { background: var(--navy); }
+  .tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: var(--navy);
+    color: #fff;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s;
+    z-index: 2;
+  }
+  .bar-wrap:hover .tip, .bar-wrap:focus .tip { opacity: 1; }
+  .bar-wrap .tip { bottom: auto; top: -26px; }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* Danh sách */
+  .tools { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .tools input { flex: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.name { font-weight: 600; white-space: nowrap; }
+  td.time { white-space: nowrap; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  td.msg { white-space: pre-wrap; line-height: 1.5; }
+  .badge { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--red); background: #fdecef; padding: 2px 6px; border-radius: 4px; }
+  select { font: inherit; font-size: 15px; color: var(--navy); background: var(--mist); border: 1px solid var(--line); border-radius: 4px; padding: 10px 8px; }
+  td.act { text-align: right; }
+  .del { background: none; color: var(--red); padding: 4px 8px; font-weight: 400; font-size: 13px; }
+  .del:hover:not(:disabled) { background: #fdecef; color: var(--red); }
+  .empty { text-align: center; color: var(--muted); font-style: italic; padding: 20px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .card { padding: 32px 18px; }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    td { border: none; padding: 2px 0; }
+    td.msg { grid-column: 1 / -1; }
+    td.act { grid-row: 1; grid-column: 2; }
+    td.time { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Thống kê lời chúc</h1>
+    <p class="sub">Lễ Tốt nghiệp – Lê Nguyễn Thiên Phúc</p>
+
+    <!-- Đăng nhập -->
+    <form id="login">
+      <input id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+      <button type="submit">Xem thống kê</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+
+    <!-- Nội dung thống kê -->
+    <section id="dash" class="hidden">
+      <div class="topbar">
+        <span class="updated" id="updated"></span>
+        <span>
+          <button class="ghost" id="refresh" type="button">Làm mới</button>
+          <button class="ghost" id="logout" type="button">Đăng xuất</button>
+        </span>
+      </div>
+
+      <h2>Tổng quan</h2>
+      <div class="tiles">
+        <div class="tile"><div class="k">Tổng lời chúc</div><div class="v" id="t-total">–</div></div>
+        <div class="tile"><div class="k">Hôm nay</div><div class="v" id="t-today">–</div></div>
+        <div class="tile"><div class="k">Số người gửi</div><div class="v" id="t-people">–</div></div>
+        <div class="tile"><div class="k">Riêng tư 🔒</div><div class="v" id="t-private">–</div></div>
+      </div>
+
+      <h2>Lời chúc theo ngày</h2>
+      <div class="chart" id="chart" role="img" aria-label="Biểu đồ số lời chúc theo ngày"></div>
+      <div class="axis" id="axis"></div>
+
+      <h2>Tất cả lời chúc</h2>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Tìm theo tên hoặc nội dung…">
+        <select id="filter" aria-label="Lọc theo chế độ">
+          <option value="all">Tất cả</option>
+          <option value="public">🌐 Công khai</option>
+          <option value="private">🔒 Riêng tư</option>
+        </select>
+        <button class="ghost" id="export" type="button">Tải CSV</button>
+      </div>
+      <table>
+        <thead><tr><th>Tên</th><th>Thời gian</th><th>Lời chúc</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+<script>
+  const KEY = "admin_pw";
+  const $ = (id) => document.getElementById(id);
+  let data = null;
+
+  const fmtTime = (iso) => new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+  const fmtDay = (d) => { const [y, m, dd] = d.split("-"); return `${dd}/${m}`; };
+
+  async function api(method, query = "") {
+    const res = await fetch("/api/admin" + query, {
+      method,
+      headers: { "x-admin-password": sessionStorage.getItem(KEY) || "" },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401) { logout("Sai mật khẩu."); throw new Error("401"); }
+    if (!res.ok) throw new Error(body.error || "Có lỗi xảy ra.");
+    return body;
+  }
+
+  function logout(msg = "") {
+    sessionStorage.removeItem(KEY);
+    data = null;
+    $("dash").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    $("login-error").textContent = msg;
+    $("pw").value = "";
+    $("pw").focus();
+  }
+
+  async function load() {
+    data = await api("GET");
+    $("login").classList.add("hidden");
+    $("dash").classList.remove("hidden");
+    $("updated").textContent = "Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN");
+    renderSummary();
+    renderChart();
+    renderRows();
+  }
+
+  function renderSummary() {
+    const s = data.summary;
+    $("t-total").textContent = s.total;
+    $("t-today").textContent = s.hom_nay;
+    $("t-people").textContent = s.nguoi_gui;
+    $("t-private").textContent = s.rieng_tu;
+  }
+
+  function renderChart() {
+    const chart = $("chart"), axis = $("axis");
+    chart.innerHTML = ""; axis.innerHTML = "";
+    const days = data.theoNgay;
+    if (!days.length) { chart.innerHTML = '<p class="empty" style="width:100%">Chưa có dữ liệu.</p>'; return; }
+    const max = Math.max(...days.map(d => d.so_luong));
+    days.forEach(d => {
+      const wrap = document.createElement("div");
+      wrap.className = "bar-wrap";
+      wrap.tabIndex = 0;
+      const label = `${fmtDay(d.ngay)}: ${d.so_luong} lời chúc`;
+      wrap.setAttribute("aria-label", label);
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = (d.so_luong / max * 100) + "%";
+      const tip = document.createElement("span");
+      tip.className = "tip";
+      tip.textContent = label;
+      wrap.append(tip, bar);
+      chart.appendChild(wrap);
+    });
+    const first = document.createElement("span"); first.textContent = fmtDay(days[0].ngay);
+    const last = document.createElement("span"); last.textContent = fmtDay(days[days.length - 1].ngay);
+    axis.append(first);
+    if (days.length > 1) axis.append(last);
+  }
+
+  function renderRows() {
+    const q = $("search").value.trim().toLowerCase();
+    const f = $("filter").value;
+    const list = data.all.filter(w =>
+      (f === "all" || (f === "public") === w.cong_khai) &&
+      (!q || w.ten.toLowerCase().includes(q) || w.loi_chuc.toLowerCase().includes(q)));
+    const tbody = $("rows");
+    tbody.innerHTML = "";
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="empty">${q ? "Không tìm thấy." : "Chưa có lời chúc nào."}</td></tr>`;
+      return;
+    }
+    list.forEach(w => {
+      const tr = document.createElement("tr");
+      const name = document.createElement("td"); name.className = "name"; name.textContent = w.ten;
+      if (!w.cong_khai) {
+        const badge = document.createElement("span");
+        badge.className = "badge"; badge.textContent = "🔒 Riêng tư";
+        name.append(document.createElement("br"), badge);
+      }
+      const time = document.createElement("td"); time.className = "time"; time.textContent = fmtTime(w.created_at);
+      const msg = document.createElement("td"); msg.className = "msg"; msg.textContent = w.loi_chuc;
+      const act = document.createElement("td"); act.className = "act";
+      const del = document.createElement("button");
+      del.className = "del"; del.type = "button"; del.textContent = "Xóa";
+      del.addEventListener("click", () => remove(w, del));
+      act.appendChild(del);
+      tr.append(name, time, msg, act);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function remove(w, btn) {
+    if (!confirm(`Xóa lời chúc của "${w.ten}"?`)) return;
+    btn.disabled = true;
+    try {
+      await api("DELETE", "?id=" + w.id);
+      await load();
+    } catch (e) {
+      if (e.message !== "401") { alert(e.message); btn.disabled = false; }
+    }
+  }
+
+  function exportCsv() {
+    const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+    const lines = [["Tên", "Thời gian", "Chế độ", "Lời chúc"].map(esc).join(",")]
+      .concat(data.all.map(w => [w.ten, fmtTime(w.created_at), w.cong_khai ? "Công khai" : "Riêng tư", w.loi_chuc].map(esc).join(",")));
+    const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "loi-chuc-tot-nghiep.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  $("login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button");
+    btn.disabled = true;
+    $("login-error").textContent = "";
+    sessionStorage.setItem(KEY, $("pw").value);
+    try { await load(); }
+    catch (err) { if (err.message !== "401") $("login-error").textContent = err.message; }
+    finally { btn.disabled = false; }
+  });
+  $("logout").addEventListener("click", () => logout());
+  $("refresh").addEventListener("click", () => load().catch(e => e.message !== "401" && alert(e.message)));
+  $("search").addEventListener("input", renderRows);
+  $("filter").addEventListener("change", renderRows);
+  $("export").addEventListener("click", exportCsv);
+
+  if (sessionStorage.getItem(KEY)) load().catch(() => {});
+  else $("pw").focus();
+</script>
+</body>
+</html>

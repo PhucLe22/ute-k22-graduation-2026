@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2559">
+  <title>Thư mời Lễ Tốt nghiệp – Lê Nguyễn Thiên Phúc</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Be+Vietnam+Pro:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0b2559;
+      --blue: #1d4f9c;
+      --red: #c8102e;
+      --paper: #ffffff;
+      --mist: #f4f6fb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(20px, 5vw, 28px);
+      padding: clamp(64px, 12vw, 72px) clamp(12px, 4vw, 20px) calc(88px + env(safe-area-inset-bottom));
+      background: #0b2559;
+      font-family: "Be Vietnam Pro", sans-serif;
+      color: var(--navy);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Nền cố định (thay cho background-attachment: fixed vốn giật trên iPhone) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 0%, #1d4f9c 0%, #0b2559 55%, #071a40 100%);
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      background: var(--paper);
+      border-radius: 6px;
+      outline: 1px solid rgba(200, 16, 46, 0.35);
+      outline-offset: clamp(-14px, -2.5vw, -9px);
+      padding: clamp(44px, 11vw, 60px) clamp(22px, 7vw, 44px) clamp(40px, 10vw, 52px);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, var(--navy) 0 50%, var(--red) 50% 100%);
+    }
+
+    .logo {
+      display: block;
+      width: clamp(120px, 36vw, 150px);
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin-top: 16px;
+      font-size: clamp(12px, 3.3vw, 13px);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    h1,
+    h2 {
+      font-family: "Great Vibes", cursive;
+      font-weight: 400;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: clamp(38px, 11vw, 56px);
+      margin: 8px 0 6px;
+    }
+
+    h2 {
+      font-size: clamp(34px, 10vw, 40px);
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+
+    .guest {
+      margin: 12px 0;
+      font-size: clamp(16px, 4.4vw, 17px);
+      font-weight: 600;
+      line-height: 1.4;
+      text-wrap: balance;
+    }
+
+    .name {
+      color: var(--red);
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(32px, 9.4vw, 44px);
+      line-height: 1.2;
+      margin: 12px 0 6px;
+      text-wrap: balance;
+    }
+
+    .major {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.6;
+      text-wrap: balance;
+    }
+
+    .divider {
+      width: 96px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--navy) 0 50%, var(--red) 50% 100%);
+      margin: 28px auto;
+    }
+
+    .details {
+      display: grid;
+      gap: 16px;
+      font-size: 15px;
+      line-height: 1.55;
+      text-wrap: balance;
+    }
+
+    .label {
+      display: block;
+      font-size: clamp(11px, 3vw, 12px);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .note {
+      margin-top: 28px;
+      font-size: clamp(14px, 3.9vw, 15px);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+
+    .contact {
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .contact a {
+      color: inherit;
+      display: inline-block;
+      padding: 6px 2px;
+      font-weight: 600;
+    }
+
+    /* Lời chúc */
+    form {
+      display: grid;
+      gap: 14px;
+      text-align: left;
+      margin-top: 16px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      /* >= 16px: iPhone không tự phóng to khi gõ */
+      color: var(--navy);
+      background: var(--mist);
+      border: 1px solid #d6deeb;
+      border-radius: 4px;
+      padding: 12px 14px;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 2px solid var(--blue);
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    button {
+      justify-self: center;
+      font: inherit;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--paper);
+      background: var(--red);
+      border: none;
+      border-radius: 4px;
+      transition: background 0.2s;
+      padding: 12px 32px;
+      min-height: 48px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--navy);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .status {
+      min-height: 20px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .status.error {
+      color: #b00020;
+    }
+
+    .wishes {
+      margin-top: 28px;
+      text-align: left;
+    }
+
+    /* Lời chúc chạy liên tục (khi nhiều hơn khung hiển thị) */
+    .wishes.scrolling {
+      height: 340px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+      mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    }
+
+    .wishes.scrolling .wishes-track {
+      animation: wish-scroll var(--dur, 30s) linear infinite;
+    }
+
+    .wishes.scrolling:hover .wishes-track,
+    .wishes.scrolling:focus-within .wishes-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes wish-scroll {
+      to {
+        transform: translateY(-50%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wishes.scrolling {
+        overflow-y: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .wishes.scrolling .wishes-track {
+        animation: none;
+      }
+
+      .wishes.scrolling .clone {
+        display: none;
+      }
+    }
+
+    .wish {
+      border-left: 3px solid var(--red);
+      padding: 6px 0 6px 14px;
+      margin-bottom: 14px;
+    }
+
+    .wish .who {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .wish .when {
+      font-size: 12px;
+      color: #6a7690;
+      margin-left: 6px;
+      font-weight: 300;
+    }
+
+    .wish .text {
+      font-size: 15px;
+      margin-top: 4px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+
+    .empty {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    /* Chọn công khai / riêng tư */
+    .privacy {
+      border: none;
+      min-width: 0;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: var(--mist);
+      border: 1px solid #d6deeb;
+      border-radius: 8px;
+    }
+
+    .seg label {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .seg input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .seg .opt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #5d6a85;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .seg input:checked+.opt {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(11, 37, 89, 0.18);
+    }
+
+    .seg .icon {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: color 0.2s;
+    }
+
+    .seg input:checked+.opt .icon {
+      color: var(--red);
+    }
+
+    .seg input:focus-visible+.opt {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #5d6a85;
+      line-height: 1.5;
+    }
+
+    /* Nhạc nền */
+    .music {
+      position: fixed;
+      right: calc(16px + env(safe-area-inset-right));
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: 52px;
+      height: 52px;
+      min-height: 0;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 20px;
+      letter-spacing: 0;
+      color: var(--paper);
+      background: var(--red);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      z-index: 10;
+    }
+
+    .music.playing {
+      animation: spin 4s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Nút chọn ngôn ngữ */
+    .lang {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
+      display: flex;
+      padding: 3px;
+      gap: 2px;
+      background: rgba(11, 37, 89, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+
+    .lang button {
+      min-height: 36px;
+      min-width: 48px;
+      padding: 6px 14px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      border-radius: 999px;
+      color: #fff;
+      background: transparent;
+    }
+
+    .lang button[aria-pressed="true"] {
+      background: #fff;
+      color: var(--navy);
+    }
+
+    .lang button:hover:not([aria-pressed="true"]) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Điện thoại */
+    @media (max-width: 480px) {
+      form button[type="submit"] {
+        justify-self: stretch;
+      }
+
+      .wishes.scrolling {
+        height: 300px;
+      }
+    }
+
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+
+      .card {
+        box-shadow: none;
+      }
+
+      .card.guestbook {
+        display: none;
+      }
+
+      .lang,
+      .music {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <img class="logo" src="ute-logo.png" alt="Logo Trường Đại học Sư phạm Kỹ thuật TP.HCM" data-i18n-alt="logoAlt">
+    <p class="eyebrow" data-i18n="eyebrow">Thư mời</p>
+    <h1 data-i18n="title">Lễ Tốt Nghiệp</h1>
+    <p class="lead" data-i18n="invite1">Trân trọng kính mời</p>
+    <p class="guest" data-i18n="guest">Quý thầy cô, gia đình và bạn bè</p>
+    <p class="lead" data-i18n="invite2">đến dự Lễ Tốt nghiệp của</p>
+
+    <p class="name">Lê Nguyễn Thiên Phúc</p>
+    <p class="major" data-i18n="major">Ngành Công nghệ Thông tin · Khóa 22<br>Trường Đại học Công Nghệ Kỹ thuật TP.HCM
+    </p>
+
+    <div class="divider"></div>
+
+    <div class="details">
+      <div><span class="label" data-i18n="timeLabel">Thời gian</span><span data-i18n="time">10 giờ sáng, Thứ Sáu, ngày
+          08/01/2027</span></div>
+      <div><span class="label" data-i18n="placeLabel">Địa điểm</span><span data-i18n="place">Trường Đại học Sư phạm Kỹ
+          thuật TP.HCM<br>01 Võ Văn Ngân, phường Thủ Đức, TP. Hồ Chí Minh</span></div>
+    </div>
+
+    <p class="note" data-i18n="note">
+      Những năm tháng đại học là một hành trình đáng nhớ, và mình không thể đi đến ngày hôm nay
+      nếu thiếu sự dạy dỗ của thầy cô, sự yêu thương của gia đình và những người bạn luôn đồng hành.
+      Ngày tốt nghiệp sẽ trọn vẹn hơn rất nhiều khi có mọi người ở bên.
+      Sự hiện diện của mọi người là niềm vinh hạnh lớn đối với mình!
+    </p>
+    <p class="contact"><span data-i18n="contact">Liên hệ:</span> <a href="tel:0337104445">0337 104 445</a></p>
+  </main>
+
+  <section class="card guestbook" aria-labelledby="gb-title">
+    <h2 id="gb-title" data-i18n="gbTitle">Gửi lời chúc</h2>
+    <p class="lead" data-i18n="gbLead">Để lại đôi lời chúc mừng cho Phúc nhé!</p>
+
+    <form id="wish-form">
+      <div>
+        <label class="label" for="ten" data-i18n="nameLabel">Tên của bạn</label>
+        <input id="ten" name="ten" maxlength="100" required autocomplete="name">
+      </div>
+      <div>
+        <label class="label" for="loi_chuc" data-i18n="msgLabel">Lời chúc</label>
+        <textarea id="loi_chuc" name="loi_chuc" maxlength="1000" required></textarea>
+      </div>
+      <fieldset class="privacy">
+        <legend class="label" data-i18n="privacyLabel">Chế độ hiển thị</legend>
+        <div class="seg">
+          <label>
+            <input type="radio" name="cong_khai" value="1" checked>
+            <span class="opt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18" />
+                <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z" />
+              </svg><span data-i18n="public">Công khai</span></span>
+          </label>
+          <label>
+            <input type="radio" name="cong_khai" value="0">
+            <span class="opt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+              </svg><span data-i18n="private">Riêng tư</span></span>
+          </label>
+        </div>
+        <p class="hint" id="privacy-hint" data-i18n="hintPublic">Lời chúc sẽ hiện trên thiệp cho mọi người cùng xem.</p>
+      </fieldset>
+      <button type="submit" data-i18n="send">Gửi lời chúc</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+
+    <div class="wishes" id="wishes">
+      <div class="wishes-track" id="wishes-track"></div>
+    </div>
+  </section>
+
+  <audio id="bgm" src="the_mountain-graduation.mp3" loop preload="auto"></audio>
+  <button class="music" id="music-btn" type="button" aria-label="Bật nhạc nền" title="Bật/tắt nhạc">♪</button>
+
+  <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
+    <button type="button" data-lang="vi" aria-pressed="true">VI</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <script>
+    // ===== Song ngữ VI / EN =====
+    const I18N = {
+      vi: {
+        pageTitle: "Thư mời Lễ Tốt nghiệp – Lê Nguyễn Thiên Phúc",
+        logoAlt: "Logo Trường Đại học Sư phạm Kỹ thuật TP.HCM",
+        eyebrow: "Thư mời",
+        title: "Lễ Tốt Nghiệp",
+        invite1: "Trân trọng kính mời",
+        guest: "Quý thầy cô, gia đình và bạn bè",
+        invite2: "đến dự Lễ Tốt nghiệp của",
+        major: "Ngành Công nghệ Thông tin · Khóa 22<br>Trường Đại học Công Nghệ Kỹ thuật TP.HCM",
+        timeLabel: "Thời gian",
+        time: "10 giờ sáng, Thứ Bảy, ngày 09/01/2027",
+        placeLabel: "Địa điểm",
+        place: "Trường Đại học Sư phạm Kỹ thuật TP.HCM<br>01 Võ Văn Ngân, phường Thủ Đức, TP. Hồ Chí Minh",
+        note: "Những năm tháng đại học là một hành trình đáng nhớ, và mình không thể đi đến ngày hôm nay nếu thiếu sự dạy dỗ của thầy cô, sự yêu thương của gia đình và những người bạn luôn đồng hành. Ngày tốt nghiệp sẽ trọn vẹn hơn rất nhiều khi có mọi người ở bên. Sự hiện diện của mọi người là niềm vinh hạnh lớn đối với mình!",
+        contact: "Liên hệ:",
+        gbTitle: "Gửi lời chúc",
+        gbLead: "Để lại đôi lời chúc mừng cho Phúc nhé!",
+        nameLabel: "Tên của bạn",
+        msgLabel: "Lời chúc",
+        send: "Gửi lời chúc",
+        sending: "Đang gửi...",
+        thanks: "Cảm ơn bạn đã gửi lời chúc! 💐",
+        thanksPrivate: "Cảm ơn bạn! Lời chúc riêng tư đã được gửi riêng tới Phúc 💌",
+        privacyLabel: "Chế độ hiển thị",
+        public: "Công khai",
+        private: "Riêng tư",
+        hintPublic: "Lời chúc sẽ hiện trên thiệp cho mọi người cùng xem.",
+        hintPrivate: "Chỉ Phúc đọc được, không hiện trên thiệp.",
+        sendFail: "Gửi không thành công, vui lòng thử lại.",
+        empty: "Chưa có lời chúc nào, hãy là người đầu tiên!",
+        loadFail: "Không tải được lời chúc.",
+        musicOn: "Tắt nhạc nền",
+        musicOff: "Bật nhạc nền",
+        musicTitle: "Bật/tắt nhạc",
+        locale: "vi-VN",
+      },
+      en: {
+        pageTitle: "Graduation Invitation – Lê Nguyễn Thiên Phúc",
+        logoAlt: "Logo of Ho Chi Minh City University of Technology and Education",
+        eyebrow: "Invitation",
+        title: "Graduation Ceremony",
+        invite1: "It is my pleasure to invite",
+        guest: "my teachers, family and friends",
+        invite2: "to the Graduation Ceremony of",
+        major: "Information Technology · Cohort 22<br>Ho Chi Minh City University of Technology and Engineering",
+        timeLabel: "Time",
+        time: "10:00 AM, Friday, January 8, 2027",
+        placeLabel: "Venue",
+        place: "Ho Chi Minh City University of Technology and Education<br>01 Vo Van Ngan, Thu Duc Ward, Ho Chi Minh City",
+        note: "My university years have been an unforgettable journey, and I could not have made it this far without the guidance of my teachers, the love of my family, and the friends who walked alongside me. My graduation day will be so much more meaningful with all of you there. Your presence would be a great honor to me!",
+        contact: "Contact:",
+        gbTitle: "Send your wishes",
+        gbLead: "Leave a few words of congratulations for Phúc!",
+        nameLabel: "Your name",
+        msgLabel: "Your message",
+        send: "Send wishes",
+        sending: "Sending...",
+        thanks: "Thank you for your wishes! 💐",
+        thanksPrivate: "Thank you! Your private message has been sent to Phúc only 💌",
+        privacyLabel: "Visibility",
+        public: "Public",
+        private: "Private",
+        hintPublic: "Your message will appear on the invitation for everyone to see.",
+        hintPrivate: "Only Phúc can read it. It will not appear on the invitation.",
+        sendFail: "Could not send your message, please try again.",
+        empty: "No wishes yet. Be the first!",
+        loadFail: "Could not load wishes.",
+        musicOn: "Turn music off",
+        musicOff: "Turn music on",
+        musicTitle: "Music on/off",
+        locale: "en-US",
+      },
+    };
+
+    const params = new URLSearchParams(location.search);
+    let lang = params.get("lang") || localStorage.getItem("lang") ||
+      (navigator.language?.toLowerCase().startsWith("vi") ? "vi" : "en");
+    if (!I18N[lang]) lang = "vi";
+    const t = (key) => I18N[lang][key];
+
+    function applyLang(next) {
+      lang = next;
+      localStorage.setItem("lang", lang);
+      document.documentElement.lang = lang;
+      document.title = t("pageTitle");
+      // Chuỗi dịch là nội dung cố định do mình viết (có <br>), không phải dữ liệu người dùng
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+      document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+      statusEl.textContent = "";
+      if (typeof renderWishes === "function" && wishesLoaded) renderWishes();
+      if (typeof syncMusicBtn === "function") syncMusicBtn();
+    }
+
+    document.querySelectorAll(".lang button").forEach(b =>
+      b.addEventListener("click", () => applyLang(b.dataset.lang))
+    );
+
+    const form = document.getElementById("wish-form");
+    const statusEl = document.getElementById("status");
+    const privacyHint = document.getElementById("privacy-hint");
+
+    const isPublic = () => form.querySelector('input[name="cong_khai"]:checked').value === "1";
+
+    // Đổi dòng giải thích theo lựa chọn (giữ đúng ngôn ngữ đang chọn)
+    function updatePrivacyHint() {
+      privacyHint.dataset.i18n = isPublic() ? "hintPublic" : "hintPrivate";
+      privacyHint.textContent = t(privacyHint.dataset.i18n);
+    }
+    form.querySelectorAll('input[name="cong_khai"]').forEach(r => r.addEventListener("change", updatePrivacyHint));
+    const box = document.getElementById("wishes");
+    const track = document.getElementById("wishes-track");
+    let wishes = [];
+    let wishesLoaded = false;
+    const SCROLL_SPEED = 80; // tốc độ chạy lời chúc, đơn vị px/giây (tăng số = nhanh hơn)
+
+    function formatTime(iso) {
+      return new Date(iso).toLocaleString(t("locale"), { dateStyle: "short", timeStyle: "short" });
+    }
+
+    function wishEl(w) {
+      const item = document.createElement("div");
+      item.className = "wish";
+      const who = document.createElement("div");
+      who.className = "who";
+      who.textContent = w.ten;
+      const when = document.createElement("span");
+      when.className = "when";
+      when.textContent = formatTime(w.created_at);
+      who.appendChild(when);
+      const text = document.createElement("div");
+      text.className = "text";
+      text.textContent = w.loi_chuc;
+      item.append(who, text);
+      return item;
+    }
+
+    function showMessage(msg) {
+      box.classList.remove("scrolling");
+      track.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = msg;
+      track.appendChild(p);
+    }
+
+    // Vẽ danh sách; nếu dài hơn khung thì nhân đôi và cho chạy vòng liên tục
+    function renderWishes() {
+      if (!wishes.length) return showMessage(t("empty"));
+      box.classList.remove("scrolling");
+      track.innerHTML = "";
+      wishes.forEach(w => track.appendChild(wishEl(w)));
+
+      const listHeight = track.offsetHeight;
+      const boxHeight = matchMedia("(max-width: 480px)").matches ? 300 : 340; // khớp với CSS .wishes.scrolling
+      if (listHeight > boxHeight) {
+        wishes.forEach(w => {
+          const c = wishEl(w);
+          c.classList.add("clone");
+          c.setAttribute("aria-hidden", "true");
+          track.appendChild(c);
+        });
+        box.style.setProperty("--dur", (listHeight / SCROLL_SPEED) + "s");
+        box.classList.add("scrolling");
+      }
+    }
+
+    async function loadWishes() {
+      try {
+        const res = await fetch("/api/wishes");
+        if (!res.ok) throw new Error();
+        wishes = await res.json();
+        wishesLoaded = true;
+        renderWishes();
+      } catch {
+        showMessage(t("loadFail"));
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector("button");
+      btn.disabled = true;
+      statusEl.className = "status";
+      statusEl.textContent = t("sending");
+      try {
+        const res = await fetch("/api/wishes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ten: form.ten.value, loi_chuc: form.loi_chuc.value, cong_khai: isPublic() }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(lang === "vi" && data.error ? data.error : t("sendFail"));
+        if (data.cong_khai) {
+          wishes.unshift(data);
+          renderWishes();
+        }
+        form.reset();
+        updatePrivacyHint();
+        statusEl.textContent = t(data.cong_khai ? "thanks" : "thanksPrivate");
+      } catch (err) {
+        statusEl.className = "status error";
+        statusEl.textContent = err.message || t("sendFail");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadWishes();
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderWishes, 200);
+    });
+
+    // Nhạc nền: thử tự phát; nếu trình duyệt chặn thì phát ở lần chạm/bấm đầu tiên
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("music-btn");
+    bgm.volume = 0.5;
+    let userPaused = false;
+
+    function syncMusicBtn() {
+      const on = !bgm.paused;
+      musicBtn.classList.toggle("playing", on);
+      musicBtn.textContent = on ? "♪" : "🔇";
+      musicBtn.setAttribute("aria-label", on ? t("musicOn") : t("musicOff"));
+      musicBtn.title = t("musicTitle");
+    }
+    bgm.addEventListener("play", syncMusicBtn);
+    bgm.addEventListener("pause", syncMusicBtn);
+
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bgm.paused) { userPaused = false; bgm.play(); }
+      else { userPaused = true; bgm.pause(); }
+    });
+
+    function startOnFirstInteraction(e) {
+      if (e.target.closest?.("#music-btn")) return; // nút nhạc tự xử lý
+      if (!userPaused && bgm.paused) bgm.play().catch(() => { });
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(ev =>
+      document.addEventListener(ev, startOnFirstInteraction, { once: true, capture: true })
+    );
+
+    applyLang(lang);
+    bgm.play().catch(() => syncMusicBtn());
+  </script>
+</body>
+
+</html>

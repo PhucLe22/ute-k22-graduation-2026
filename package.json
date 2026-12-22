@@ -1,0 +1,13 @@
+{
+  "name": "thu-moi-tot-nghiep",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file=.env dev-server.js",
+    "setup-db": "node --env-file=.env setup-db.js",
+    "migrate-db": "node --env-file=.env migrate-db.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}
