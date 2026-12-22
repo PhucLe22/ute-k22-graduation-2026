@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 
 const sql = neon(process.env.DATABASE_URL);
+const REACTIONS = ["tim", "vo_tay", "chuc_mung", "thuong"];
 
 async function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -19,10 +20,15 @@ function send(res, status, data) {
 export default async function handler(req, res) {
   try {
     if (req.method === "GET") {
+      // Kèm số reaction của từng lời chúc: { tim: 3, vo_tay: 1, ... }
       const rows = await sql`
-        SELECT ten, loi_chuc, created_at FROM loi_chuc
-        WHERE cong_khai
-        ORDER BY created_at DESC LIMIT 100`;
+        SELECT l.id, l.ten, l.loi_chuc, l.created_at,
+               coalesce(jsonb_object_agg(r.loai, r.so_luong) FILTER (WHERE r.so_luong > 0), '{}'::jsonb) AS reactions
+        FROM loi_chuc l
+        LEFT JOIN reaction_loi_chuc r ON r.loi_chuc_id = l.id
+        WHERE l.cong_khai
+        GROUP BY l.id
+        ORDER BY l.created_at DESC LIMIT 100`;
       return send(res, 200, rows);
     }
 
@@ -37,11 +43,35 @@ export default async function handler(req, res) {
 
       const [row] = await sql`
         INSERT INTO loi_chuc (ten, loi_chuc, cong_khai) VALUES (${ten}, ${loiChuc}, ${congKhai})
-        RETURNING ten, loi_chuc, created_at, cong_khai`;
-      return send(res, 201, row);
+        RETURNING id, ten, loi_chuc, created_at, cong_khai`;
+      // Lời chúc riêng tư: không trả id ra trình duyệt
+      return send(res, 201, row.cong_khai ? { ...row, reactions: {} } : { ...row, id: undefined });
     }
 
-    res.setHeader("Allow", "GET, POST");
+    // Thả / bỏ reaction: { id, loai, delta: 1 | -1 } (chỉ cho lời chúc công khai)
+    if (req.method === "PATCH") {
+      let body;
+      try { body = await readBody(req); } catch { return send(res, 400, { error: "Dữ liệu không hợp lệ." }); }
+      const id = Number(body.id);
+      const loai = body.loai;
+      const delta = body.delta === -1 ? -1 : 1;
+      if (!Number.isInteger(id) || id <= 0 || !REACTIONS.includes(loai)) return send(res, 400, { error: "Dữ liệu không hợp lệ." });
+
+      const rows = delta === 1
+        ? await sql`
+            INSERT INTO reaction_loi_chuc (loi_chuc_id, loai, so_luong)
+            SELECT id, ${loai}, 1 FROM loi_chuc WHERE id = ${id} AND cong_khai
+            ON CONFLICT (loi_chuc_id, loai) DO UPDATE SET so_luong = reaction_loi_chuc.so_luong + 1
+            RETURNING so_luong`
+        : await sql`
+            UPDATE reaction_loi_chuc SET so_luong = greatest(so_luong - 1, 0)
+            WHERE loi_chuc_id = ${id} AND loai = ${loai}
+            RETURNING so_luong`;
+      if (!rows.length && delta === 1) return send(res, 404, { error: "Không tìm thấy lời chúc." });
+      return send(res, 200, { id, loai, so_luong: rows[0]?.so_luong ?? 0 });
+    }
+
+    res.setHeader("Allow", "GET, POST, PATCH");
     return send(res, 405, { error: "Method not allowed" });
   } catch (err) {
     console.error(err);

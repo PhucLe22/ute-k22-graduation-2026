@@ -324,6 +324,67 @@
       line-height: 1.6;
     }
 
+    /* Reaction dưới mỗi lời chúc công khai */
+    .reacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .react {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 30px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #d6deeb;
+      background: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0;
+      color: #5d6a85;
+      justify-self: auto;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    }
+
+    .react:hover:not(:disabled) {
+      background: #fff;
+      border-color: rgba(200, 16, 46, 0.45);
+    }
+
+    .react[aria-pressed="true"],
+    .react[aria-pressed="true"]:hover:not(:disabled) {
+      background: #fdecef;
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .react:disabled {
+      opacity: 1;
+    }
+
+    .react .n {
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .react .n:empty {
+      display: none;
+    }
+
+    .react.pop {
+      animation: react-pop 0.3s ease-out;
+    }
+
+    @keyframes react-pop {
+      50% {
+        transform: scale(1.18);
+      }
+    }
+
     .empty {
       text-align: center;
       font-size: 14px;
@@ -622,6 +683,10 @@
         sendFail: "Gửi không thành công, vui lòng thử lại.",
         empty: "Chưa có lời chúc nào, hãy là người đầu tiên!",
         loadFail: "Không tải được lời chúc.",
+        react_tim: "Thả tim",
+        react_vo_tay: "Vỗ tay",
+        react_chuc_mung: "Chúc mừng",
+        react_thuong: "Thương quá",
         musicOn: "Tắt nhạc nền",
         musicOff: "Bật nhạc nền",
         musicTitle: "Bật/tắt nhạc",
@@ -658,6 +723,10 @@
         sendFail: "Could not send your message, please try again.",
         empty: "No wishes yet. Be the first!",
         loadFail: "Could not load wishes.",
+        react_tim: "Love",
+        react_vo_tay: "Applause",
+        react_chuc_mung: "Congrats",
+        react_thuong: "Aww",
         musicOn: "Turn music off",
         musicOff: "Turn music on",
         musicTitle: "Music on/off",
@@ -711,6 +780,71 @@
       return new Date(iso).toLocaleString(t("locale"), { dateStyle: "short", timeStyle: "short" });
     }
 
+    // ===== Reaction =====
+    const REACTS = [["tim", "❤️"], ["vo_tay", "👏"], ["chuc_mung", "🎉"], ["thuong", "🥰"]];
+    const MINE_KEY = "reacted"; // nhớ trên máy này mình đã thả reaction nào
+    let mine = {};
+    try { mine = JSON.parse(localStorage.getItem(MINE_KEY)) || {}; } catch { }
+
+    // Vẽ lại mọi nút của cùng một lời chúc (cả bản sao trong dải chạy vòng)
+    function paintReact(w, loai) {
+      const n = w.reactions[loai] || 0;
+      const key = `${w.id}:${loai}`;
+      track.querySelectorAll(`.react[data-key="${key}"]`).forEach(b => {
+        b.setAttribute("aria-pressed", !!mine[key]);
+        b.querySelector(".n").textContent = n || "";
+        b.setAttribute("aria-label", `${t("react_" + loai)}${n ? ` (${n})` : ""}`);
+        b.title = t("react_" + loai);
+      });
+    }
+
+    async function toggleReact(w, loai, btn) {
+      const key = `${w.id}:${loai}`;
+      if (btn.disabled) return;
+      const delta = mine[key] ? -1 : 1;
+      const apply = (d) => {
+        w.reactions[loai] = Math.max((w.reactions[loai] || 0) + d, 0);
+        if (d > 0) mine[key] = 1; else delete mine[key];
+        localStorage.setItem(MINE_KEY, JSON.stringify(mine));
+        paintReact(w, loai);
+      };
+      // Cập nhật ngay trên giao diện, lỗi thì trả lại
+      apply(delta);
+      if (delta > 0) { btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/wishes", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: w.id, loai, delta }),
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        w.reactions[loai] = data.so_luong; // đồng bộ số thật từ server
+        paintReact(w, loai);
+      } catch {
+        apply(-delta);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function reactBar(w) {
+      const bar = document.createElement("div");
+      bar.className = "reacts";
+      w.reactions ||= {};
+      REACTS.forEach(([loai, emoji]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "react";
+        b.dataset.key = `${w.id}:${loai}`;
+        b.innerHTML = `<span aria-hidden="true">${emoji}</span><span class="n"></span>`;
+        b.addEventListener("click", (e) => { e.stopPropagation(); toggleReact(w, loai, b); });
+        bar.appendChild(b);
+      });
+      return bar;
+    }
+
     function wishEl(w) {
       const item = document.createElement("div");
       item.className = "wish";
@@ -725,6 +859,7 @@
       text.className = "text";
       text.textContent = w.loi_chuc;
       item.append(who, text);
+      if (w.id) item.appendChild(reactBar(w));
       return item;
     }
 
@@ -751,11 +886,13 @@
           const c = wishEl(w);
           c.classList.add("clone");
           c.setAttribute("aria-hidden", "true");
+          c.querySelectorAll("button").forEach(b => { b.tabIndex = -1; }); // bản sao: không Tab vào
           track.appendChild(c);
         });
         box.style.setProperty("--dur", (listHeight / SCROLL_SPEED) + "s");
         box.classList.add("scrolling");
       }
+      wishes.forEach(w => w.id && REACTS.forEach(([loai]) => paintReact(w, loai)));
     }
 
     async function loadWishes() {

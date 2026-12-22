@@ -10,4 +10,12 @@ await sql`
   )`;
 // true = hiện trên thiệp, false = riêng tư (chỉ xem ở /admin)
 await sql`ALTER TABLE loi_chuc ADD COLUMN IF NOT EXISTS cong_khai BOOLEAN NOT NULL DEFAULT true`;
-console.log("Bảng loi_chuc đã sẵn sàng.");
+// Reaction cho lời chúc công khai (xóa lời chúc thì reaction tự xóa theo)
+await sql`
+  CREATE TABLE IF NOT EXISTS reaction_loi_chuc (
+    loi_chuc_id INT         NOT NULL REFERENCES loi_chuc(id) ON DELETE CASCADE,
+    loai        VARCHAR(10) NOT NULL CHECK (loai IN ('tim', 'vo_tay', 'chuc_mung', 'thuong')),
+    so_luong    INT         NOT NULL DEFAULT 0 CHECK (so_luong >= 0),
+    PRIMARY KEY (loi_chuc_id, loai)
+  )`;
+console.log("Bảng loi_chuc và reaction_loi_chuc đã sẵn sàng.");
